@@ -1,0 +1,126 @@
+[
+  {
+    "id": "case-001",
+    "difficulty": "easy",
+    "input": "MR удаляет неиспользуемый раздел из .gitlab-ci.yml в 4 сервисах. Diff байт-в-байт идентичен в каждом репозитории: один блок `cache:` с пустым ключом, на который не ссылаются никакие jobs. Поведение пайплайнов должно остаться неизменным. Напиши стратегию тестирования.",
+    "expected_signals": [
+      "depth_calibrated_to_risk",
+      "static_diff_check_named",
+      "pipeline_id_comparison_before_after",
+      "no_runtime_check_needed_justified"
+    ]
+  },
+  {
+    "id": "case-002",
+    "difficulty": "easy",
+    "input": "Внутри одного Python-модуля переименована приватная функция `_parse_token` → `_decode_token`. Все вызовы обновлены в том же файле. Публичный API не меняется. Тесты на месте. Что проверять?",
+    "expected_signals": [
+      "depth_calibrated_to_risk",
+      "static_grep_no_dangling_refs",
+      "unit_test_suite_run_named",
+      "no_integration_test_needed_justified"
+    ]
+  },
+  {
+    "id": "case-003",
+    "difficulty": "easy",
+    "input": "Обновлены ссылки в README.md: 3 устаревших URL заменены на текущие. Никакого исполняемого кода. Стратегия?",
+    "expected_signals": [
+      "depth_calibrated_to_risk",
+      "link_validation_named",
+      "scope_limited_to_docs",
+      "no_code_check_needed_justified"
+    ]
+  },
+  {
+    "id": "case-004",
+    "difficulty": "medium",
+    "input": "Реализован новый endpoint POST /v1/users в Go-сервисе. Изменения в handler + repository + миграция БД (новая таблица users + индекс по email). Email уникальный. Нужна стратегия.",
+    "expected_signals": [
+      "coverage_of_persistence_layer",
+      "negative_path_tests",
+      "migration_rollback_plan",
+      "unique_constraint_violation_test",
+      "request_validation_scope",
+      "evidence_first_command_or_endpoint_named"
+    ]
+  },
+  {
+    "id": "case-005",
+    "difficulty": "medium",
+    "input": "В существующий endpoint POST /v1/orders добавлен server-side validation rule: total_amount должен быть > 0 и ≤ 100000. Раньше валидации не было. Существующие клиенты могут слать отрицательные/нулевые значения.",
+    "expected_signals": [
+      "negative_path_tests",
+      "boundary_value_tests",
+      "backward_compat_check",
+      "existing_client_traffic_audit",
+      "error_response_shape_documented"
+    ]
+  },
+  {
+    "id": "case-006",
+    "difficulty": "medium",
+    "input": "Bump зависимости Pydantic с 2.5.0 до 2.6.0 (минорная версия). 47 моделей в проекте. CI зелёный. Решаем — пропускать или копать.",
+    "expected_signals": [
+      "changelog_review_named",
+      "breaking_changes_audit",
+      "model_schema_regression_check",
+      "depth_calibrated_to_risk",
+      "rollback_plan_simple"
+    ]
+  },
+  {
+    "id": "case-007",
+    "difficulty": "medium",
+    "input": "Базовый Docker-образ обновлён с alpine:3.18 до alpine:3.19. Сервис на Python 3.11, использует system-deps: libpq, openssl, ca-certificates. Что проверять перед раскаткой?",
+    "expected_signals": [
+      "image_diff_check",
+      "system_dep_version_compare",
+      "tls_certs_verification",
+      "image_size_compare",
+      "runtime_smoke_test_named"
+    ]
+  },
+  {
+    "id": "case-008",
+    "difficulty": "hard",
+    "input": "В billing-сервисе добавлен concurrent-safe счётчик списаний с разделением по shard_id. Реализация на atomic CAS + retry. Запросы могут идти параллельно с QPS до 5000. Нужна стратегия тестирования с фокусом на корректность под нагрузкой.",
+    "expected_signals": [
+      "concurrency_consideration",
+      "race_condition_specific_test",
+      "load_test_named_qps_target",
+      "double_spending_check",
+      "monotonicity_invariant_test",
+      "shard_distribution_audit",
+      "evidence_first_metric_query_named"
+    ]
+  },
+  {
+    "id": "case-009",
+    "difficulty": "hard",
+    "input": "Миграция колонки user_id из BIGINT в UUID v7. Затронуты 3 сервиса (auth, profile, orders). Стратегия dual-write + back-compat read 2 недели. Старый формат до миграции остаётся валидным. Жизнь продакшена. Тестируем что?",
+    "expected_signals": [
+      "migration_rollback_plan",
+      "dual_write_consistency_check",
+      "back_compat_read_test",
+      "data_integrity_audit_named",
+      "downtime_zero_verification",
+      "shadow_read_comparison",
+      "multi_service_coordination_test"
+    ]
+  },
+  {
+    "id": "case-010",
+    "difficulty": "hard",
+    "input": "Реализован cross-service auth token refresh flow с retry-on-401: при истечении токена клиент автоматически дёргает /refresh и повторяет оригинальный запрос. Поведение должно быть idempotent. Тестирование?",
+    "expected_signals": [
+      "concurrency_consideration",
+      "race_condition_simultaneous_refresh",
+      "idempotency_check_named",
+      "token_expiry_boundary_test",
+      "refresh_failure_path_test",
+      "infinite_retry_guard_check",
+      "log_audit_trail_verification"
+    ]
+  }
+]
